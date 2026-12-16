@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "defaultBranch": "main",
+  "branchPrefix": "agent/",
+  "taskDir": "tasks",
+  "concurrency": 2,
+  "forge": {
+    "provider": "auto",
+    "url": "",
+    "project": "",
+    "remote": "origin",
+    "createAs": "ready",
+    "labels": []
+  },
+  "paths": {
+    "protected": [
+      "AGENTS.md",
+      "harness.config.json",
+      "harness/**",
+      ".gitlab-ci.yml",
+      ".gitlab/**",
+      ".github/**",
+      "CODEOWNERS"
+    ],
+    "dependency": [
+      "**/package.json",
+      "**/package-lock.json",
+      "**/pnpm-lock.yaml",
+      "**/yarn.lock",
+      "**/requirements*.txt",
+      "**/poetry.lock",
+      "**/uv.lock",
+      "**/go.mod",
+      "**/go.sum",
+      "**/pom.xml",
+      "**/build.gradle*"
+    ],
+    "source": [
+      "src/**",
+      "harness/**"
+    ],
+    "tests": [
+      "tests/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/test_*.py",
+      "**/*_test.go",
+      "**/src/test/**"
+    ]
+  },
+  "policy": {
+    "testChange": "fail",
+    "secretAllowMarker": "harness-secret-scan: allow"
+  },
+  "checks": [
+    {
+      "name": "harness-tests",
+      "command": ["node", "--test"],
+      "scope": ["local", "ci"],
+      "timeoutMs": 300000
+    }
+  ]
+}

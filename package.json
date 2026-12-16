@@ -1,0 +1,13 @@
+{
+  "name": "harness-lite",
+  "version": "0.1.0-draft",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "harness": "node harness/cli.mjs",
+    "test": "node --test"
+  }
+}

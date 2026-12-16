@@ -1,0 +1,47 @@
+# Harness CI (GitHub). 서버 측 최종 판정이다. 로컬 harness 검사는 빠른 피드백일 뿐이다.
+# 병합 조건(저장소 설정): Branch protection/Ruleset에서 이 두 job을 required check로 지정,
+# 승인 1명 이상, CODEOWNERS 리뷰 필수, force push·삭제 금지.
+# 외부 포크 PR에 비밀값이 노출되지 않도록 pull_request_target을 쓰지 않는다.
+# 운영에서는 actions를 태그 대신 커밋 SHA로 고정한다.
+name: harness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+      - run: node harness/cli.mjs ci
+
+  harness-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+      # 제품 프로젝트는 여기서 의존성을 설치한다(예: npm ci).
+      - run: node harness/cli.mjs verify --scope ci

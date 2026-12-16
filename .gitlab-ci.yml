@@ -1,0 +1,31 @@
+# Harness CI (GitLab). 서버 측 최종 판정이다. 로컬 harness 검사는 빠른 피드백일 뿐이다.
+# 병합 조건(프로젝트 설정): Pipelines must succeed, 승인 규칙, CODEOWNERS 승인, main 보호(직접 push·force push 금지).
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [policy, verify]
+
+default:
+  image: node:24.13.0
+  interruptible: true
+  # tags: [docker]   # 검증 전용 Runner 태그. 배포 Runner와 분리한다.
+
+harness-policy:
+  stage: policy
+  needs: []
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - node harness/cli.mjs ci
+
+harness-verify:
+  stage: verify
+  needs: []
+  variables:
+    GIT_DEPTH: "1"
+  script:
+    # 제품 프로젝트는 여기서 의존성을 설치한다(예: npm ci). 비밀값은 Masked·Protected CI 변수로만 주입한다.
+    - node harness/cli.mjs verify --scope ci

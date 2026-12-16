@@ -1,0 +1,11 @@
+# 보호 경로는 소유자 승인이 있어야 병합된다(GitLab: Code Owner approval, GitHub: Require review from Code Owners).
+# 작업 MD의 approvals는 에이전트도 쓸 수 있으므로, 이 파일과 플랫폼 설정이 실제 승인 장치다.
+# 팀 이름은 조직에 맞게 바꾼다. GitHub는 이 파일을 .github/CODEOWNERS로 둬도 된다.
+
+/AGENTS.md            @harness-owners
+/harness.config.json  @harness-owners
+/harness/             @harness-owners
+/.gitlab-ci.yml       @harness-owners
+/.gitlab/             @harness-owners
+/.github/             @harness-owners
+/CODEOWNERS           @harness-owners

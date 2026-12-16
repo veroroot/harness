@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "defaultBranch": "main",
+  "branchPrefix": "agent/",
+  "taskDir": "tasks",
+  "concurrency": 2,
+  "forge": {
+    "provider": "gitlab",
+    "url": "https://gitlab.example.internal",
+    "project": "team/product",
+    "remote": "origin",
+    "createAs": "ready",
+    "labels": ["agent"]
+  },
+  "paths": {
+    "protected": [
+      "AGENTS.md",
+      "harness.config.json",
+      "harness/**",
+      ".gitlab-ci.yml",
+      ".gitlab/**",
+      ".github/**",
+      "CODEOWNERS",
+      "infra/**",
+      "db/migrations/**"
+    ],
+    "dependency": [
+      "**/package.json",
+      "**/package-lock.json",
+      "**/requirements*.txt",
+      "**/poetry.lock",
+      "**/uv.lock"
+    ],
+    "source": [
+      "frontend/src/**",
+      "backend/app/**"
+    ],
+    "tests": [
+      "tests/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/test_*.py"
+    ]
+  },
+  "policy": {
+    "testChange": "fail",
+    "secretAllowMarker": "harness-secret-scan: allow"
+  },
+  "checks": [
+    { "name": "frontend-lint", "command": ["npm", "--prefix", "frontend", "run", "lint"], "scope": ["local", "ci"], "timeoutMs": 120000 },
+    { "name": "frontend-test", "command": ["npm", "--prefix", "frontend", "test"], "scope": ["local", "ci"], "timeoutMs": 300000 },
+    { "name": "backend-test", "command": ["python", "-m", "pytest", "-q", "backend"], "scope": ["local", "ci"], "timeoutMs": 300000, "parallel": false },
+    { "name": "frontend-build", "command": ["npm", "--prefix", "frontend", "run", "build"], "scope": ["ci"], "timeoutMs": 300000 },
+    { "name": "backend-db-integration", "command": ["python", "-m", "pytest", "-q", "-m", "db", "backend"], "scope": ["ci"], "timeoutMs": 600000 }
+  ]
+}
