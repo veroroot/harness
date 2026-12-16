@@ -43,5 +43,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.13.0
-      # 제품 프로젝트는 여기서 의존성을 설치한다(예: npm ci).
+      # 검사는 compose.yaml의 verify 컨테이너에서 실행한다(runner의 Docker 사용).
       - run: node harness/cli.mjs verify --scope ci

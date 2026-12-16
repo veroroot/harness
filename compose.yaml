@@ -1,0 +1,7 @@
+services:
+  verify:
+    image: node:24.13.0-bookworm
+    working_dir: /work
+    network_mode: none
+    volumes:
+      - .:/work:ro

@@ -21,6 +21,9 @@
       ".gitlab/**",
       ".github/**",
       "CODEOWNERS",
+      "Dockerfile*",
+      "compose*.yaml",
+      ".dockerignore",
       "infra/**",
       "db/migrations/**"
     ],
@@ -47,10 +50,10 @@
     "secretAllowMarker": "harness-secret-scan: allow"
   },
   "checks": [
-    { "name": "frontend-lint", "command": ["npm", "--prefix", "frontend", "run", "lint"], "scope": ["local", "ci"], "timeoutMs": 120000 },
-    { "name": "frontend-test", "command": ["npm", "--prefix", "frontend", "test"], "scope": ["local", "ci"], "timeoutMs": 300000 },
-    { "name": "backend-test", "command": ["python", "-m", "pytest", "-q", "backend"], "scope": ["local", "ci"], "timeoutMs": 300000, "parallel": false },
-    { "name": "frontend-build", "command": ["npm", "--prefix", "frontend", "run", "build"], "scope": ["ci"], "timeoutMs": 300000 },
-    { "name": "backend-db-integration", "command": ["python", "-m", "pytest", "-q", "-m", "db", "backend"], "scope": ["ci"], "timeoutMs": 600000 }
+    { "name": "frontend-lint", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "frontend", "npm", "--prefix", "frontend", "run", "lint"], "scope": ["local", "ci"], "timeoutMs": 120000 },
+    { "name": "frontend-test", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "frontend", "npm", "--prefix", "frontend", "test"], "scope": ["local", "ci"], "timeoutMs": 300000 },
+    { "name": "backend-test", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "backend", "python", "-m", "pytest", "-q", "backend"], "scope": ["local", "ci"], "timeoutMs": 300000, "parallel": false },
+    { "name": "frontend-build", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "frontend", "npm", "--prefix", "frontend", "run", "build"], "scope": ["ci"], "timeoutMs": 300000 },
+    { "name": "backend-db-integration", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "backend", "python", "-m", "pytest", "-q", "-m", "db", "backend"], "scope": ["ci"], "timeoutMs": 600000 }
   ]
 }
