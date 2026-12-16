@@ -4,7 +4,7 @@
 
 요구 분해, 설계, 테스트 작성, 요약은 에이전트가 한다. 반드시 지킬 규칙은 [`AGENTS.md`](AGENTS.md), 설정 값은 [`harness.config.json`](harness.config.json)에 있다.
 
-- Node.js 22 이상
+- Node.js 22 이상, Docker(검사는 컨테이너에서 실행)
 - 원격은 https 또는 ssh. URL에 인증정보를 넣지 않는다.
 - 토큰은 환경변수만 사용한다. 값은 로그·문서·명령 인자에 남기지 않는다.
 - MR/PR 병합과 배포는 사람이 한다.
@@ -69,6 +69,8 @@ harness-lite/
 ├─ CODEOWNERS                        보호 경로의 사람 승인 (플랫폼이 강제)
 ├─ package.json                      harness, test 스크립트
 ├─ .gitignore                        node_modules, .harness, .env
+├─ compose.yaml                      검사를 실행하는 verify 컨테이너
+├─ .dockerignore
 ├─ .gitlab-ci.yml                    GitLab: policy, verify
 ├─ .github/workflows/harness.yml     GitHub: 같은 두 job
 ├─ harness/
@@ -123,7 +125,7 @@ harness-lite/
     "secretAllowMarker": "harness-secret-scan: allow"
   },
   "checks": [
-    { "name": "harness-tests", "command": ["node", "--test"], "scope": ["local", "ci"], "timeoutMs": 300000 }
+    { "name": "harness-tests", "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "verify", "node", "--test"], "scope": ["local", "ci"], "timeoutMs": 300000 }
   ]
 }
 ```
@@ -157,6 +159,12 @@ harness-lite/
 `package.json`은 `dependencies`, `devDependencies`, `optionalDependencies`, `peerDependencies`가 실제로 달라질 때만 의존성 변경이다. lockfile과 그 외 의존성 경로는 내용이 바뀌면 의존성 변경이다.
 
 제품 저장소에서 lint·테스트는 `local`+`ci`, 빌드와 DB 통합은 `ci`만 두는 예는 [`examples/harness.config.product.json`](examples/harness.config.product.json)에 있다.
+
+### 컨테이너 검증
+
+`checks`의 명령은 [`compose.yaml`](compose.yaml)의 `verify` 서비스에서 실행한다. 이 저장소는 소스를 읽기 전용으로 연결하고 네트워크를 끊는다. 호스트에서는 하네스(Node)와 Docker만 실행한다. `Dockerfile`, compose 파일, `.dockerignore`는 보호 경로다.
+
+의존성을 내려받거나 빌드 산출물을 쓰는 제품 저장소는 네트워크 차단을 풀고 쓰기용 볼륨을 추가한다.
 
 ## 작업 명세
 
@@ -268,11 +276,11 @@ GitLab은 `.gitlab-ci.yml`, GitHub는 `.github/workflows/harness.yml`이다. Git
 
 ### 제품 저장소에 넣기
 
-1. `harness/`, `AGENTS.md`, `harness.config.json`, `CODEOWNERS`, `.gitlab-ci.yml`, `.github/workflows/harness.yml`을 가져온다.
+1. `harness/`, `AGENTS.md`, `harness.config.json`, `CODEOWNERS`, `.gitlab-ci.yml`, `.github/workflows/harness.yml`, `compose.yaml`, `.dockerignore`, `package.json`을 가져온다.
 2. `paths.source`, `paths.tests`, `paths.protected`, `paths.dependency`를 그 저장소에 맞게 고친다.
 3. `checks`에 lint·테스트·빌드를 넣는다. 느린 빌드와 DB 통합은 `"scope": ["ci"]`로 둔다. 예: [`examples/harness.config.product.json`](examples/harness.config.product.json).
-4. CI의 verify job에서 의존성 설치(`npm ci` 등)를 추가한다. 비밀값은 CI 변수로만 주입한다.
+4. `compose.yaml`의 `verify` 이미지를 제품 언어에 맞게 바꾸고 의존성 설치를 검사나 이미지에 넣는다. 비밀값은 CI 변수로만 주입한다.
 5. 플랫폼에 위의 병합 조건을 켠다.
 6. `npm test`로 하네스 자체 테스트를, `npm run harness -- doctor`로 원격과 토큰을 확인한다.
 
-하네스 자체 테스트는 `npm test`(`node --test`)다. 현재 설정의 local·ci 검사도 같은 명령이다.
+하네스 자체 테스트는 `node --test`다. 현재 설정의 local·ci 검사는 이 명령을 컨테이너에서 실행한다(`npm run harness -- verify`).

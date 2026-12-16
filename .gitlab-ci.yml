@@ -21,11 +21,18 @@ harness-policy:
   script:
     - node harness/cli.mjs ci
 
+# 검사가 docker compose를 실행하므로 Docker-in-Docker가 가능한(privileged) Runner가 필요하다.
 harness-verify:
   stage: verify
   needs: []
+  image: docker:29-cli
+  services:
+    - docker:29-dind
   variables:
     GIT_DEPTH: "1"
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - apk add --no-cache nodejs
   script:
-    # 제품 프로젝트는 여기서 의존성을 설치한다(예: npm ci). 비밀값은 Masked·Protected CI 변수로만 주입한다.
+    # 비밀값은 Masked·Protected CI 변수로만 주입한다.
     - node harness/cli.mjs verify --scope ci

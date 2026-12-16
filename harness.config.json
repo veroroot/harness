@@ -20,7 +20,12 @@
       ".gitlab-ci.yml",
       ".gitlab/**",
       ".github/**",
-      "CODEOWNERS"
+      "CODEOWNERS",
+      "Dockerfile*",
+      "compose*.yaml",
+      "compose*.yml",
+      "docker-compose*",
+      ".dockerignore"
     ],
     "dependency": [
       "**/package.json",
@@ -55,7 +60,7 @@
   "checks": [
     {
       "name": "harness-tests",
-      "command": ["node", "--test"],
+      "command": ["docker", "compose", "-f", "compose.yaml", "run", "--rm", "-T", "verify", "node", "--test"],
       "scope": ["local", "ci"],
       "timeoutMs": 300000
     }
